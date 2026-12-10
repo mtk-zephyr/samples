@@ -104,6 +104,6 @@ silence — which is a correct result, not a failure.
 
 ## Which revision of MediaTek Zephyr
 
-Nothing to do: the AFE driver is in the revision the workspace `west.yml` pins,
+Nothing to do: the AFE driver is in the revision the workspace `west.yml` names,
 the branch `mtk-v4.5.0-next`, and in the tag `v26.1` and on the branches
 `mtk-v4.5.0` and `mtk-v4.4.2` as well.
