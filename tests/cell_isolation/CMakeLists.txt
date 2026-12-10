@@ -8,6 +8,7 @@ target_sources(app PRIVATE
   src/main.c
   src/io.c
   src/units.c
+  src/alias.c
   src/psci.c
   src/hvc.c
   src/smc.c
