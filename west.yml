@@ -8,13 +8,13 @@
 #   west init -m https://github.com/mtk-zephyr/samples genio-workspace
 #   cd genio-workspace && west update
 #
-# `revision` below selects which revision of MediaTek Zephyr you get.  It is
-# the tag v26.1, the release on Zephyr 4.5.0; a tag never moves.  To follow
-# a line instead, name one of its branches.  They are appended to and never
-# rewritten, but a branch moves; pin a tag for anything you have to support.
+# `revision` below selects which revision of MediaTek Zephyr you get.  On
+# this branch it is the branch mtk-v4.5.0-next, the development line on
+# Zephyr 4.5.0 and the default, where features land first.  The branches are
+# appended to and never rewritten, but a branch moves; for anything you have
+# to support, use a release tag instead (`west init --mr v26.1`), which pins
+# the tree's tag of the same name.  The other lines:
 #
-#   mtk-v4.5.0-next  the development line on Zephyr 4.5.0 and the default,
-#                    where features land first.
 #   mtk-v4.5.0       the customer line on Zephyr 4.5.0, the line for the
 #                    release tags from v26.1 on.
 #   mtk-v4.4.2       the maintenance line on Zephyr 4.4.2.
@@ -28,7 +28,7 @@ manifest:
     - name: mtk-zephyr
       description: MediaTek Zephyr
       remote: mtk-zephyr
-      revision: v26.1
+      revision: mtk-v4.5.0-next
       path: zephyr
       # Brings in the HALs and modules the tree's own west.yml names.
       import: true

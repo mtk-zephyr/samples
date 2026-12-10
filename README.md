@@ -25,13 +25,16 @@ genio-workspace/
 └── samples/     this repository
 ```
 
-Which revision of MediaTek Zephyr you get is set by `revision:` in `west.yml`:
-the tag `v26.1`, the release on Zephyr 4.5.0. To follow a line instead, name a
-branch: `mtk-v4.5.0-next` is the development line on Zephyr 4.5.0 and the
-default, where features land first, `mtk-v4.5.0` the customer line on Zephyr
-4.5.0, the line for the release tags from `v26.1` on, and `mtk-v4.4.2` the
-maintenance line on Zephyr 4.4.2. All of them are only ever appended to, but a
-branch moves; pin a tag rather than a branch for anything you have to support.
+Which revision of MediaTek Zephyr you get is set by `revision:` in `west.yml`.
+The commands above check out this repository's default branch,
+`mtk-v4.5.0-next`, the development line on Zephyr 4.5.0, where features land
+first; its `west.yml` follows the tree's branch of the same name. For a
+release, add `--mr v26.1` to `west init`: the tag `v26.1` pins the tree's tag
+`v26.1`, the release on Zephyr 4.5.0. The other lines are `mtk-v4.5.0`, the
+customer line on Zephyr 4.5.0 and the line for the release tags from `v26.1`
+on, and `mtk-v4.4.2`, the maintenance line on Zephyr 4.4.2. All of them are
+only ever appended to, but a branch moves; use a tag rather than a branch for
+anything you have to support.
 
 ## Building and running one
 
