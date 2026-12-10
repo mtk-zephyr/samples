@@ -9,6 +9,7 @@ target_sources(app PRIVATE
   src/io.c
   src/units.c
   src/psci.c
+  src/hvc.c
 )
 
 # The case and write-gate tables are iterable sections, so a source file
