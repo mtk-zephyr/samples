@@ -7,6 +7,7 @@ project(cell_isolation)
 target_sources(app PRIVATE
   src/main.c
   src/io.c
+  src/units.c
 )
 
 # The case and write-gate tables are iterable sections, so a source file
