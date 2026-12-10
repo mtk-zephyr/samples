@@ -1,0 +1,30 @@
+/*
+ * Copyright (c) 2026 MediaTek Inc.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * The smp variant of either Genio EVK on both Cortex-A78 cores instead of
+ * the two A55s: for a cell that grants the A78 pair, MPIDR 0x600 and 0x700
+ * on both boards (Linux CPUs 4-5 on the 510, 6-7 on the 700).  Zephyr runs
+ * on whichever of the two the cell starts and brings the other up with PSCI
+ * CPU_ON.  Build with -b <board>/mt8188/a55/smp and
+ * -DEXTRA_DTC_OVERLAY_FILE=<this file>.
+ */
+
+&cpu2 {
+	status = "disabled";
+};
+
+&cpu3 {
+	status = "disabled";
+};
+
+&cpu6 {
+	status = "okay";
+};
+
+&cpu7 {
+	status = "okay";
+};

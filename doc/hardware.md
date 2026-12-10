@@ -51,8 +51,17 @@ adb shell 'sh /root/genio-inmate.sh /root/zephyr.bin genio-510-evk-zephyr-a78.ce
 The same image runs on either core; the A78 cells differ from the A55 ones
 only in the CPUs they grant. An image for a `-a78-smp` cell is the `smp`
 variant with an overlay that enables the cpu nodes of the two A78s (MPIDR
-`0x600` and `0x700` on both boards) instead of CPU 2 and 3. The audio samples
-need one of the AFE cells instead (see [`audio/README.md`](../audio/README.md)).
+`0x600` and `0x700` on both boards) instead of CPU 2 and 3. The overlay is
+[`overlays/a78-smp.overlay`](../overlays/a78-smp.overlay):
+
+```bash
+west build -b mt8370_genio_510_evk/mt8188/a55/smp samples/system/memory_window \
+  -- -DEXTRA_DTC_OVERLAY_FILE=$PWD/samples/overlays/a78-smp.overlay
+adb shell 'sh /root/genio-inmate.sh /root/zephyr.bin genio-510-evk-zephyr-a78-smp.cell'
+```
+
+The audio samples need one of the AFE cells instead (see
+[`audio/README.md`](../audio/README.md)).
 
 Whichever core Zephyr gets, its clock stays with Linux. Linux's cpufreq, and
 its thermal throttling, set one frequency for the whole A55 cluster and one for
