@@ -17,3 +17,11 @@ tests:
     platform_allow:
       - mt8390_genio_700_evk/mt8188/a55
       - mt8370_genio_510_evk/mt8188/a55
+  tests.mediatek.cell_isolation.rpmsg:
+    extra_args:
+      - EXTRA_CONF_FILE=rpmsg.conf
+      # The same overlay serves both EVKs.
+      - EXTRA_DTC_OVERLAY_FILE=../../rpmsg/zephyr/boards/mt8370_genio_510_evk_mt8188_a55.overlay
+    platform_allow:
+      - mt8390_genio_700_evk/mt8188/a55
+      - mt8370_genio_510_evk/mt8188/a55

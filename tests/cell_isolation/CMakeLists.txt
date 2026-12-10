@@ -12,6 +12,7 @@ target_sources(app PRIVATE
   src/hvc.c
   src/smc.c
 )
+target_sources_ifdef(CONFIG_IVSHMEM app PRIVATE src/doorbell.c)
 
 # The case and write-gate tables are iterable sections, so a source file
 # adds its own cases and rows and the core never names them.
