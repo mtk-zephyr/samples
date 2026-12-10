@@ -1,0 +1,25 @@
+/*
+ * Copyright (c) 2026 MediaTek Inc.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * The last 4 KiB of the inmate window is the parameter page: the board
+ * script loads the case name there with `jailhouse cell load ... -s
+ * "case=<id>" -a 0x807000`.  It is taken out of Zephyr's RAM, which the MMU
+ * code treats as its own, and has no zephyr,memory-attr, so that the
+ * application maps it itself, read-only.
+ */
+
+&dram {
+	reg = <0x00008000 0x007ff000>;
+};
+
+/ {
+	ci_param: memory@807000 {
+		compatible = "zephyr,memory-region";
+		reg = <0x00807000 0x1000>;
+		zephyr,memory-region = "CI_PARAM";
+	};
+};
