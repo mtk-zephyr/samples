@@ -40,8 +40,15 @@ See [the group README](../README.md) for why each of those steps is needed.
     zero size                          ok    got -EINVAL  wanted -EINVAL
     ...
 
-PASS -- 15 of 15 checks
+PASS -- 17 of 17 checks
 ```
+
+The two checks on blocks, "size not a whole number of blocks" and "base not at
+a block", hold for a driver that takes whole 64-byte blocks only. The audio
+engine moves memory in 64-byte blocks and finishes the block that holds the
+buffer's end before it wraps. The driver of MediaTek Zephyr `v26.1` takes any
+multiple of 16 bytes, so with it they fail, and the run ends
+`FAIL -- 15 of 17 checks`.
 
 Each function is also called once with **valid** arguments. That matters: a
 guard that has started rejecting everything would otherwise read as a clean

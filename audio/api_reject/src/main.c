@@ -43,6 +43,10 @@
  * imported the constant would follow the code it is meant to hold still.
  */
 #define BUF_ALIGN 16U
+/* The engine moves memory in 64-byte blocks and finishes the block that holds
+ * END before it wraps, so the buffer must be whole blocks, at a block.
+ */
+#define BUF_BLOCK 64U
 
 #define DMA_SECTION Z_GENERIC_SECTION(LINKER_DT_NODE_REGION_NAME(DT_NODELABEL(dma_region)))
 
@@ -142,6 +146,10 @@ int main(void)
 	check("size not a whole number of slots",
 	      mt8188_afe_set_buf(dev, MT8188_DL11, pa, BUF_ALIGN + 1U), -EINVAL);
 	check("base address unaligned", mt8188_afe_set_buf(dev, MT8188_DL11, pa + 1U, BUF_BYTES),
+	      -EINVAL);
+	check("size not a whole number of blocks",
+	      mt8188_afe_set_buf(dev, MT8188_DL11, pa, BUF_BLOCK - BUF_ALIGN), -EINVAL);
+	check("base not at a block", mt8188_afe_set_buf(dev, MT8188_DL11, pa + BUF_ALIGN, BUF_BYTES),
 	      -EINVAL);
 	check("base plus size past 32 bits",
 	      mt8188_afe_set_buf(dev, MT8188_DL11, UINT32_MAX - BUF_ALIGN + 1U, BUF_ALIGN * 2U),
