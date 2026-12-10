@@ -11,3 +11,11 @@ tests:
   sample.mediatek.system.memory_window:
     tags:
       - mediatek
+  sample.mediatek.system.memory_window.a78_smp:
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE=../../overlays/a78-smp.overlay
+    platform_exclude:
+      - mt8390_genio_700_evk/mt8188/a55
+      - mt8370_genio_510_evk/mt8188/a55
+    tags:
+      - mediatek

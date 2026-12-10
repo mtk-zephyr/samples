@@ -14,3 +14,12 @@ tests:
     tags:
       - audio
       - mediatek
+  sample.mediatek.audio.loopback_dl11_ul9.a78_smp:
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE=../../overlays/a78-smp.overlay
+    platform_exclude:
+      - mt8390_genio_700_evk/mt8188/a55
+      - mt8370_genio_510_evk/mt8188/a55
+    tags:
+      - audio
+      - mediatek
