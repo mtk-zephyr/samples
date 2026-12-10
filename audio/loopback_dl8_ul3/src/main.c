@@ -85,7 +85,7 @@ BUILD_ASSERT(CHANNELS == 2 || CHANNELS == 4 || CHANNELS == 8 || CHANNELS == 16,
 #define CNT_MASK       0x00ffffffU
 #define PATTERN(g, ch) (((uint32_t)(ch) << CH_TAG_SHIFT) | ((g) & CNT_MASK))
 
-/* DMA buffers live in the dedicated dma_region (see board DTS), outside
+/* DMA buffers live in the dedicated dma_region (see the mtk-afe snippet), outside
  * zephyr,sram, so AFE DMA cannot reach the Zephyr image, stack or heap. The
  * region is mapped non-cacheable, so no cache maintenance is needed here.
  */

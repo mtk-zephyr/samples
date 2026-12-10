@@ -24,7 +24,7 @@
 #define BUF_SAMPLES (BUF_FRAMES * CHANNELS)
 #define BUF_BYTES   (BUF_SAMPLES * WORD_BYTES)
 
-/* DMA buffer lives in the dedicated dma_region (see board DTS), outside
+/* DMA buffer lives in the dedicated dma_region (see the mtk-afe snippet), outside
  * zephyr,sram, so AFE DMA cannot reach the Zephyr image, stack or heap.
  */
 static int32_t
