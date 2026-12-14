@@ -27,8 +27,10 @@ it brings up virtio rpmsg, and the service announcement creates `/dev/rpmsg0`
 through `rpmsg_char`. No kernel change is needed.
 
 The driver comes with the Jailhouse support of the IoT Yocto image: the
-`linux-mtk_6.6` bbappend of `meta-mediatek-experimental`, with `jailhouse` in
-`IMAGE_INSTALL`. An image built without it has no such remoteproc.
+`jailhouse` feature, which as of December 2026 is not yet part of a published
+IoT Yocto release, or, with IoT Yocto v26.0, the `linux-mtk_6.6` bbappend of
+`meta-mediatek-experimental`, with `jailhouse` in `IMAGE_INSTALL`. An image
+built without it has no such remoteproc.
 
 The shared memory is read from the device, so the application follows whatever
 regions the cell grants. The board overlays name only the host bridge at
