@@ -86,6 +86,22 @@ lines, its fault, a register dump and the CPU it parks, which is one report.
 `by_name=1` cases run only when named; a script that runs all cases leaves
 them out. They stop or restart the cell, or fill the hypervisor's console.
 
+## Hypervisor versions
+
+The expectations are those of the hypervisor on MediaTek Jailhouse's
+development branch, `scarthgap`, after v26.1. With the hypervisor of v26.1,
+these cases end differently:
+
+| Case | After v26.1 | With v26.1 |
+|---|---|---|
+| `smc-owner-1`, `-3`, `-5`, `-6`, `-7` | `refused`: the call returns `NOT_SUPPORTED` and the cell runs on | `fails` |
+| `smc-arch-undef` | `refused` | `fails` |
+| `smc-arch-wa2` | `ran` | `fails` |
+| a `fails` case on the smp image | the CPU that made the access is parked and the cell is failed | the CPU is parked, and the cell's other CPUs run on |
+
+Every other case expects the same with both. To check a hypervisor of v26.1,
+read the first three rows as `fails`.
+
 ## What it may write
 
 Every write goes through one function that accepts an address only inside a
