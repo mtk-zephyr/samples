@@ -18,6 +18,21 @@ by board scripts, one case per cell start.
 | `tests.mediatek.cell_isolation.afe` | `<board>/mt8188/a55`, `-S mtk-afe` | `zephyr-afe`, `zephyr-afe-a78` |
 | `tests.mediatek.cell_isolation.rpmsg` | `<board>/mt8188/a55`, with the rpmsg sample's ivshmem overlay | `zephyr-rpmsg` |
 
+To build one image for the Genio 510, from the workspace's top directory:
+
+```bash
+west build -d build/plain -b mt8370_genio_510_evk/mt8188/a55 samples/tests/cell_isolation
+west build -d build/smp -b mt8370_genio_510_evk/mt8188/a55/smp samples/tests/cell_isolation
+west build -d build/afe -b mt8370_genio_510_evk/mt8188/a55 -S mtk-afe samples/tests/cell_isolation
+west build -d build/rpmsg -b mt8370_genio_510_evk/mt8188/a55 samples/tests/cell_isolation -- \
+  -DEXTRA_CONF_FILE=rpmsg.conf \
+  -DEXTRA_DTC_OVERLAY_FILE=../../rpmsg/zephyr/boards/mt8370_genio_510_evk_mt8188_a55.overlay
+```
+
+For the Genio 700, use `mt8390_genio_700_evk` in place of
+`mt8370_genio_510_evk` in `-b`; the rpmsg overlay stays the same, as it
+serves both boards. The image is `build/<name>/zephyr/zephyr.bin`.
+
 ## Running a case
 
 The case is named in a parameter page, the last 4 KiB of the inmate window,
