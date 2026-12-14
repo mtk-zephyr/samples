@@ -34,7 +34,7 @@
 #define BUF_BYTES   (BUF_SAMPLES * WORD_BYTES)
 
 /* DMA buffer lives in the dedicated dma_region (see the mtk-afe snippet), outside
- * zephyr,sram, so AFE DMA cannot reach the Zephyr image, stack or heap.
+ * zephyr,sram, so it is kept apart from the Zephyr image, stack and heap.
  */
 static int32_t
 	dma_buf[BUF_SAMPLES] Z_GENERIC_SECTION(LINKER_DT_NODE_REGION_NAME(DT_NODELABEL(dma_region)))
