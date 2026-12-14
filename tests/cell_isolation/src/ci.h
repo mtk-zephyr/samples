@@ -25,6 +25,7 @@ enum ci_expect {
 	CI_EXPECT_RAN,		/* runs to END; the Linux side judges */
 	CI_EXPECT_EL1_FAULT,	/* the cell's own fault, nothing at EL2 */
 	CI_EXPECT_CELL_RESET,	/* the cell restarts, only the cell */
+	CI_EXPECT_GATE,		/* the write gate stops the case, no access */
 	CI_EXPECT_KNOWN,	/* shows a known issue: SHOWN until it is fixed */
 };
 

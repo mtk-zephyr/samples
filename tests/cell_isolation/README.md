@@ -73,6 +73,7 @@ ISOLATION FAULT case=<id> reason=<n>
 | `ran` | `END verdict=ran`, and the script's own checks hold |
 | `el1-fault` | a `FAULT` line, and nothing on the hypervisor's console |
 | `cell-reset` | `END verdict=restarted` after the restart |
+| `gate` | `END verdict=gate`, with no `STEP` line in the run and nothing on the hypervisor's console |
 
 For `fails`, the script records the cell's state but does not judge it: on a
 cell with more than one CPU, the report names the CPU, not the cell.
@@ -109,3 +110,6 @@ row of a table compiled into the image. A build-time check refuses any row
 that overlaps the hypervisor's memory, `topckgen` or `apmixedsys`. The unit
 cases write only the cell's own bits, and only through SET and CLR registers,
 which leave every other bit alone whatever the hypervisor does.
+
+The case `gate-self` checks the gate itself: it asks for a write to the
+hypervisor's memory and must end with `gate` before any access.

@@ -12,6 +12,7 @@ target_sources(app PRIVATE
   src/psci.c
   src/hvc.c
   src/smc.c
+  src/gate.c
 )
 target_sources_ifdef(CONFIG_IVSHMEM app PRIVATE src/doorbell.c)
 
