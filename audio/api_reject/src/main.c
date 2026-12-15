@@ -18,11 +18,14 @@
  * has started rejecting everything is told apart from one that works.  Without
  * that, a bug that rejects every configuration would read as a clean pass.
  *
- * Nothing is ever started, so no wiring is needed and the AFE is left as it
- * was found.
+ * One stream is started, on a buffer of zeros and with no route, so that
+ * configure() and set_buf() can be called on a running interface.  Both calls
+ * repeat the settings already in force, and the stream is stopped before their
+ * results are reported.  No wiring is needed.
  */
 
 #include <errno.h>
+#include <string.h>
 
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
@@ -64,6 +67,8 @@ static const char *errname(int err)
 		return "-EINVAL";
 	case -ENOTSUP:
 		return "-ENOTSUP";
+	case -EBUSY:
+		return "-EBUSY";
 	default:
 		return "other";
 	}
@@ -98,6 +103,9 @@ int main(void)
 		.period_frames = SAMPLE_RATE / 100,
 	};
 	struct mt8188_afe_cfg bad;
+	int busy_cfg;
+	int busy_buf;
+	int ret;
 
 	dev = DEVICE_DT_GET(DT_NODELABEL(afe));
 	if (!device_is_ready(dev)) {
@@ -181,6 +189,32 @@ int main(void)
 	check("base plus size past 32 bits",
 	      mt8188_afe_set_buf(dev, MT8188_DL11, UINT32_MAX - BUF_ALIGN + 1U, BUF_ALIGN * 2U),
 	      -EINVAL);
+
+	/*
+	 * Only DL11, a playback interface, is started here: a playback engine only
+	 * reads memory.  Keep it that way; do not start a capture interface in
+	 * this test.
+	 */
+	printk("\n  while running\n");
+	memset(dma_buf, 0, sizeof(dma_buf));
+	check("valid buffer, before the start", mt8188_afe_set_buf(dev, MT8188_DL11, pa, BUF_BYTES),
+	      0);
+	ret = mt8188_afe_start(dev, MT8188_DL11);
+	check("start, as a control", ret, 0);
+	if (ret == 0) {
+		/* The settings already in force. */
+		busy_cfg = mt8188_afe_configure(dev, MT8188_DL11, &cfg);
+		busy_buf = mt8188_afe_set_buf(dev, MT8188_DL11, pa, BUF_BYTES);
+		ret = mt8188_afe_stop(dev, MT8188_DL11);
+	} else {
+		busy_cfg = ret;
+		busy_buf = ret;
+	}
+	check("configure() while running", busy_cfg, -EBUSY);
+	check("set_buf() while running", busy_buf, -EBUSY);
+	check("stop, as a control", ret, 0);
+	check("valid after the stop, as a control", mt8188_afe_configure(dev, MT8188_DL11, &cfg),
+	      0);
 
 	printk("\n%s -- %u of %u checks\n", failed == 0U ? "PASS" : "FAIL", passed,
 	       passed + failed);

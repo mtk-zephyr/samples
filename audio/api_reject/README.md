@@ -14,7 +14,8 @@ with no address translation in front of it, so a zero size puts the end below
 the base and an unaligned address puts the wrap point mid-sample. The hardware
 reports none of it.
 
-Nothing is started, so no wires are needed and the AFE is left as it was found.
+One stream is started for a moment, on a buffer of zeros and with no route, so
+no wires are needed.
 
 ## Run it
 
@@ -40,7 +41,7 @@ See [the group README](../README.md) for why each of those steps is needed.
     zero size                          ok    got -EINVAL  wanted -EINVAL
     ...
 
-PASS -- 22 of 22 checks
+PASS -- 28 of 28 checks
 ```
 
 The two checks on blocks, "size not a whole number of blocks" and "base not at
@@ -53,5 +54,5 @@ Each function is also called once with **valid** arguments. That matters: a
 guard that has started rejecting everything would otherwise read as a clean
 pass.
 
-Safe to run immediately after a sample that stopped its streams, since it never
-starts one.
+Safe to run immediately after a sample that stopped its streams: the one
+stream it starts is its own, on DL11, and it stops it before it ends.
