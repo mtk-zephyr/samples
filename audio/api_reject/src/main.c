@@ -71,6 +71,8 @@ static const char *errname(int err)
 		return "-ENOTSUP";
 	case -EBUSY:
 		return "-EBUSY";
+	case -EPERM:
+		return "-EPERM";
 	case -EIO:
 		return "-EIO";
 	default:
@@ -275,6 +277,30 @@ int main(void)
 	check("DL11 16 ch, DL8 running (control)", busy_cfg, 0);
 	check("DL8 stop, as a control", ret, 0);
 	check("valid configure after both stops", mt8188_afe_configure(dev, MT8188_DL11, &cfg), 0);
+
+	/*
+	 * A configure() that fails part-way, here at the eTDM step after the
+	 * memory interface has been written, must leave the interface
+	 * unconfigured: start() answers -EPERM until a configure() succeeds.
+	 * A start that should have been refused is stopped at once.
+	 */
+	printk("\n  a configure() that fails part-way\n");
+	check("valid configure, as a control", mt8188_afe_configure(dev, MT8188_DL11, &cfg), 0);
+	check("valid buffer, as a control", mt8188_afe_set_buf(dev, MT8188_DL11, pa, BUF_BYTES), 0);
+	bad = cfg;
+	bad.mclk_freq = 1000000U;
+	check("mclk the PLL does not divide", mt8188_afe_configure(dev, MT8188_DL11, &bad),
+	      -EINVAL);
+	ret = mt8188_afe_start(dev, MT8188_DL11);
+	if (ret == 0) {
+		(void)mt8188_afe_stop(dev, MT8188_DL11);
+	}
+	check("start after the failed configure", ret, -EPERM);
+	check("valid configure again, a control", mt8188_afe_configure(dev, MT8188_DL11, &cfg), 0);
+	ret = mt8188_afe_start(dev, MT8188_DL11);
+	busy_cfg = (ret == 0) ? mt8188_afe_stop(dev, MT8188_DL11) : ret;
+	check("start after it, as a control", ret, 0);
+	check("stop, as a control", busy_cfg, 0);
 
 	printk("\n%s -- %u of %u checks\n", failed == 0U ? "PASS" : "FAIL", passed,
 	       passed + failed);

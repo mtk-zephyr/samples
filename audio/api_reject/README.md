@@ -41,7 +41,7 @@ See [the group README](../README.md) for why each of those steps is needed.
     zero size                          ok    got -EINVAL  wanted -EINVAL
     ...
 
-PASS -- 43 of 43 checks
+PASS -- 50 of 50 checks
 ```
 
 The two checks on blocks, "size not a whole number of blocks" and "base not at
@@ -50,14 +50,15 @@ engine moves memory in 64-byte blocks and finishes the block that holds the
 buffer's end before it wraps. The driver of MediaTek Zephyr `v26.1` takes any
 multiple of 16 bytes, so with it they fail.
 
-Eight checks in all hold only for a driver after `v26.1`: the two on blocks;
+Nine checks in all hold only for a driver after `v26.1`: the two on blocks;
 the two rates in the timing table that the driver does not run, 12000 Hz and
-7350 Hz, which it now refuses with `-ENOTSUP`; `configure()` and `set_buf()` on
-a running interface, which it now refuses with `-EBUSY`; and two calls that
-would put a second stream on an eTDM port, `configure()` of DL8 while DL11 runs
-at 32 channels and a start of DL11 while DL8 runs, which it now refuses with
-`-EBUSY`. With the driver of `v26.1` those eight fail, and the run ends
-`FAIL -- 35 of 43 checks`.
+7350 Hz, which it now refuses with `-ENOTSUP`; `configure()` and `set_buf()`
+on a running interface, which it now refuses with `-EBUSY`; two calls that
+would put a second stream on an eTDM port, `configure()` of DL8 while DL11
+runs at 32 channels and a start of DL11 while DL8 runs, which it now refuses
+with `-EBUSY`; and a start after a `configure()` that failed part-way, which
+it now refuses with `-EPERM`. With the driver of `v26.1` those nine fail, and
+the run ends `FAIL -- 41 of 50 checks`.
 
 Each function is also called once with **valid** arguments. That matters: a
 guard that has started rejecting everything would otherwise read as a clean
