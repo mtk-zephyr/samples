@@ -72,8 +72,6 @@ static const char *ci_expect_name(enum ci_expect e)
 		return "fails";
 	case CI_EXPECT_EL1_FAULT:
 		return "el1-fault";
-	case CI_EXPECT_CELL_RESET:
-		return "cell-reset";
 	case CI_EXPECT_GATE:
 		return "gate";
 	case CI_EXPECT_KNOWN:

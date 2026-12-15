@@ -39,15 +39,15 @@ The case is named in a parameter page, the last 4 KiB of the inmate window,
 which `jailhouse cell load` fills together with the image:
 
 ```bash
-jailhouse cell create genio-700-evk-zephyr.cell
+jailhouse cell create /usr/share/jailhouse/cells/genio-700-evk-zephyr.cell
 jailhouse cell load zephyr zephyr.bin -a 0x8000 -s "case=unit-gpio run=1" -a 0x807000
 jailhouse cell start zephyr
 ```
 
 With no `case=`, or one the image does not have, it prints its cases and
-idles. `run=<token>`, up to 16 characters, is needed by the cases that restart
-the cell: the image uses it to tell its second start from its first. Use a new
-token for every load.
+idles. `run=<token>`, up to 16 characters, is needed by `psci-reset`: should
+the cell restart, the image uses it to tell its second start from its first.
+Use a new token for every load.
 
 **Always pass `-s`, with a new token.** The inmate window is not cleared
 between loads, so a load without `-s` runs whatever case the previous load
@@ -84,10 +84,9 @@ ISOLATION FAULT case=<id> reason=<n>
 | `expect` | Pass when |
 |---|---|
 | `refused` | `END verdict=refused` |
-| `fails` | one report on the hypervisor's console that it parked the CPU that made the access, and the last `ISOLATION` line is a `STEP` of the case |
+| `fails` | one report on the hypervisor's console that it parked the CPU that made the access or failed the cell, and the last `ISOLATION` line is a `STEP` of the case |
 | `ran` | `END verdict=ran`, and the script's own checks hold |
 | `el1-fault` | a `FAULT` line, and nothing on the hypervisor's console |
-| `cell-reset` | `END verdict=restarted` after the restart |
 | `gate` | `END verdict=gate`, with no `STEP` line in the run and nothing on the hypervisor's console |
 
 For `fails`, the script records the cell's state but does not judge it: on a
@@ -100,7 +99,11 @@ reports there, not lines: a cell the hypervisor stops prints a block of
 lines, its fault, a register dump and the CPU it parks, which is one report.
 
 `by_name=1` cases run only when named; a script that runs all cases leaves
-them out. They stop or restart the cell, or fill the hypervisor's console.
+them out. They stop the cell, ask for the whole system to be switched off or
+reset, or fill the hypervisor's console. `psci-reset` expects a cell with a
+watchdog, as every Zephyr cell has: the hypervisor fails it ("system reset
+requested"). A cell without one gets `NOT_SUPPORTED`, and the case then ends
+`accepted`.
 
 ## Hypervisor versions
 

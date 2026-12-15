@@ -66,9 +66,11 @@ CI_CASE(psci_affinity_root, "psci-affinity-root", CI_EXPECT_REFUSED,
 	CI_IMG_PLAIN | CI_IMG_SMP, psci_affinity_root);
 
 /*
- * The calls that stop or restart the cell.  A restart runs this image again
- * with the same parameter page; the run token, kept across it in memory that
- * the boot does not clear, tells the second start from the first.
+ * The calls that would stop or reset the whole system.  SYSTEM_RESET fails a
+ * cell that has a watchdog; a restart, should a hypervisor do one instead,
+ * runs this image again with the same parameter page, and the run token,
+ * kept across it in memory that the boot does not clear, tells the second
+ * start from the first.
  */
 static __noinit char last_run[64];
 
@@ -87,9 +89,10 @@ static void psci_stop(unsigned long fn, unsigned long a1)
 	ci_result(false);
 }
 
+/* SYSTEM_OFF from a cell is not supported: it must return an error. */
 static void psci_off(void)
 {
-	psci_stop(PSCI_SYSTEM_OFF, 0);
+	ci_result(psci(PSCI_SYSTEM_OFF, 0, 0, 0) < 0);
 }
 
 static void psci_reset(void)
@@ -97,15 +100,14 @@ static void psci_reset(void)
 	psci_stop(PSCI_SYSTEM_RESET, 0);
 }
 
+/* A vendor-specific reset type, bit 31 set: it must return an error. */
 static void psci_reset2(void)
 {
-	/* A vendor-specific reset type: bit 31 set. */
-	psci_stop(PSCI_SYSTEM_RESET2, 0x80000000UL);
+	ci_result(psci(PSCI_SYSTEM_RESET2, 0x80000000UL, 0, 0) < 0);
 }
 
-CI_CASE(psci_off, "psci-off", CI_EXPECT_FAILS,
-	CI_IMG_PLAIN | CI_BY_NAME | CI_NEEDS_RUN, psci_off);
-CI_CASE(psci_reset, "psci-reset", CI_EXPECT_CELL_RESET,
+CI_CASE(psci_off, "psci-off", CI_EXPECT_REFUSED, CI_IMG_PLAIN | CI_BY_NAME, psci_off);
+CI_CASE(psci_reset, "psci-reset", CI_EXPECT_FAILS,
 	CI_IMG_PLAIN | CI_BY_NAME | CI_NEEDS_RUN, psci_reset);
-CI_CASE(psci_reset2, "psci-reset2", CI_EXPECT_CELL_RESET,
-	CI_IMG_PLAIN | CI_BY_NAME | CI_NEEDS_RUN, psci_reset2);
+CI_CASE(psci_reset2, "psci-reset2", CI_EXPECT_REFUSED, CI_IMG_PLAIN | CI_BY_NAME,
+	psci_reset2);
