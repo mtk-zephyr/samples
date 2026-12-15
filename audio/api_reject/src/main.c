@@ -302,6 +302,18 @@ int main(void)
 	check("start after it, as a control", ret, 0);
 	check("stop, as a control", busy_cfg, 0);
 
+	/* 32000 Hz: a shape the driver runs and one it refuses. */
+	printk("\n  32000 Hz\n");
+	bad = cfg;
+	bad.rate = 32000U;
+	bad.mclk_freq = 256U * bad.rate;
+	bad.period_frames = bad.rate / 100U;
+	check("32000 Hz at 16 channels", mt8188_afe_configure(dev, MT8188_DL11, &bad), -ENOTSUP);
+	bad.channels = 8U;
+	check("32000 Hz at 8 channels, a control", mt8188_afe_configure(dev, MT8188_DL11, &bad),
+	      0);
+	check("valid configure after them", mt8188_afe_configure(dev, MT8188_DL11, &cfg), 0);
+
 	printk("\n%s -- %u of %u checks\n", failed == 0U ? "PASS" : "FAIL", passed,
 	       passed + failed);
 
