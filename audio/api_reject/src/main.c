@@ -135,6 +135,33 @@ int main(void)
 	bad.rate = SAMPLE_RATE - 1U;
 	check("rate with no timing value", mt8188_afe_configure(dev, MT8188_DL11, &bad), -EINVAL);
 
+	bad = cfg;
+	bad.rate = 44100U;
+	bad.mclk_freq = 256U * bad.rate;
+	bad.period_frames = bad.rate / 100U;
+	check("rate 44100, the 44.1 kHz family", mt8188_afe_configure(dev, MT8188_DL11, &bad), 0);
+
+	bad = cfg;
+	bad.rate = 7350U;
+	bad.mclk_freq = 256U * bad.rate;
+	bad.period_frames = bad.rate / 100U;
+	check("rate 7350, a rate it does not run", mt8188_afe_configure(dev, MT8188_DL11, &bad),
+	      -ENOTSUP);
+
+	bad = cfg;
+	bad.rate = 12000U;
+	bad.mclk_freq = 256U * bad.rate;
+	bad.period_frames = bad.rate / 100U;
+	check("rate 12000, a rate it does not run", mt8188_afe_configure(dev, MT8188_DL11, &bad),
+	      -ENOTSUP);
+
+	bad = cfg;
+	bad.rate = 16000U;
+	bad.mclk_freq = 256U * bad.rate;
+	bad.period_frames = bad.rate / 100U;
+	check("rate 16000, a multiple of 8000", mt8188_afe_configure(dev, MT8188_DL11, &bad), 0);
+	check("valid again, as a control", mt8188_afe_configure(dev, MT8188_DL11, &cfg), 0);
+
 	printk("\n  set_buf()\n");
 	check("valid, as a control", mt8188_afe_set_buf(dev, MT8188_DL11, pa, BUF_BYTES), 0);
 	check("memory interface out of range",
