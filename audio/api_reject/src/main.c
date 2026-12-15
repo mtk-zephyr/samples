@@ -18,10 +18,10 @@
  * has started rejecting everything is told apart from one that works.  Without
  * that, a bug that rejects every configuration would read as a clean pass.
  *
- * One stream is started, on a buffer of zeros and with no route, so that
- * configure() and set_buf() can be called on a running interface.  Both calls
- * repeat the settings already in force, and the stream is stopped before their
- * results are reported.  No wiring is needed.
+ * Streams are started on DL11 and DL8, playback interfaces only, on buffers of
+ * zeros and with no route, so that calls can be made against running
+ * interfaces and occupied eTDM ports.  A call that should be refused but is
+ * accepted is undone before its result is reported.  No wiring is needed.
  */
 
 #include <errno.h>
@@ -54,6 +54,8 @@
 #define DMA_SECTION Z_GENERIC_SECTION(LINKER_DT_NODE_REGION_NAME(DT_NODELABEL(dma_region)))
 
 static int32_t dma_buf[BUF_SAMPLES] DMA_SECTION __aligned(64);
+/* DL8's own buffer, for the checks with two playback interfaces. */
+static int32_t dl8_buf[BUF_SAMPLES] DMA_SECTION __aligned(64);
 
 static unsigned int passed;
 static unsigned int failed;
@@ -69,6 +71,8 @@ static const char *errname(int err)
 		return "-ENOTSUP";
 	case -EBUSY:
 		return "-EBUSY";
+	case -EIO:
+		return "-EIO";
 	default:
 		return "other";
 	}
@@ -103,6 +107,10 @@ int main(void)
 		.period_frames = SAMPLE_RATE / 100,
 	};
 	struct mt8188_afe_cfg bad;
+	struct mt8188_afe_cfg wide;
+	uint32_t pa8;
+	uint32_t cur1;
+	uint32_t cur2;
 	int busy_cfg;
 	int busy_buf;
 	int ret;
@@ -215,6 +223,58 @@ int main(void)
 	check("stop, as a control", ret, 0);
 	check("valid after the stop, as a control", mt8188_afe_configure(dev, MT8188_DL11, &cfg),
 	      0);
+
+	/*
+	 * One stream per eTDM port.  DL11 at 32 channels drives eTDM_OUT1 and
+	 * eTDM_OUT2; DL8 drives eTDM_OUT2.  Playback interfaces only, as above.
+	 * A call that should be refused but is accepted is undone (its stream
+	 * stopped) before the result is reported.
+	 */
+	printk("\n  one stream per port\n");
+	wide = cfg;
+	wide.channels = 2U * CHANNELS;
+	pa8 = (uint32_t)(uintptr_t)dl8_buf;
+	memset(dl8_buf, 0, sizeof(dl8_buf));
+
+	check("DL11 at 32 channels, as a control", mt8188_afe_configure(dev, MT8188_DL11, &wide),
+	      0);
+	check("DL11 buffer, as a control", mt8188_afe_set_buf(dev, MT8188_DL11, pa, BUF_BYTES), 0);
+	ret = mt8188_afe_start(dev, MT8188_DL11);
+	check("DL11 start, as a control", ret, 0);
+	busy_cfg = mt8188_afe_configure(dev, MT8188_DL8, &cfg);
+	if (ret == 0) {
+		ret = mt8188_afe_stop(dev, MT8188_DL11);
+	}
+	check("DL8 configure, DL11 32 ch running", busy_cfg, -EBUSY);
+	check("DL11 stop, as a control", ret, 0);
+	check("DL8 configure after it, a control", mt8188_afe_configure(dev, MT8188_DL8, &cfg), 0);
+
+	check("DL11 at 32 channels again", mt8188_afe_configure(dev, MT8188_DL11, &wide), 0);
+	check("DL8 configure, as a control", mt8188_afe_configure(dev, MT8188_DL8, &cfg), 0);
+	check("DL8 buffer, as a control", mt8188_afe_set_buf(dev, MT8188_DL8, pa8, BUF_BYTES), 0);
+	ret = mt8188_afe_start(dev, MT8188_DL8);
+	check("DL8 start, as a control", ret, 0);
+	if (ret == 0) {
+		busy_buf = mt8188_afe_start(dev, MT8188_DL11);
+		if (busy_buf == 0) {
+			(void)mt8188_afe_stop(dev, MT8188_DL11);
+		}
+		cur1 = mt8188_afe_get_cur(dev, MT8188_DL8);
+		k_busy_wait(2000);
+		cur2 = mt8188_afe_get_cur(dev, MT8188_DL8);
+		busy_cfg = mt8188_afe_configure(dev, MT8188_DL11, &cfg);
+		ret = mt8188_afe_stop(dev, MT8188_DL8);
+	} else {
+		busy_buf = ret;
+		cur1 = 0U;
+		cur2 = 0U;
+		busy_cfg = ret;
+	}
+	check("DL11 start, DL8 running", busy_buf, -EBUSY);
+	check("DL8 still moving after it", cur2 != cur1 ? 0 : -EIO, 0);
+	check("DL11 16 ch, DL8 running (control)", busy_cfg, 0);
+	check("DL8 stop, as a control", ret, 0);
+	check("valid configure after both stops", mt8188_afe_configure(dev, MT8188_DL11, &cfg), 0);
 
 	printk("\n%s -- %u of %u checks\n", failed == 0U ? "PASS" : "FAIL", passed,
 	       passed + failed);
