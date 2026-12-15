@@ -39,10 +39,12 @@ The case is named in a parameter page, the last 4 KiB of the inmate window,
 which `jailhouse cell load` fills together with the image:
 
 ```bash
-jailhouse cell create /usr/share/jailhouse/cells/genio-700-evk-zephyr.cell
+jailhouse cell create /usr/share/jailhouse/cells/genio-510-evk-zephyr.cell
 jailhouse cell load zephyr zephyr.bin -a 0x8000 -s "case=unit-gpio run=1" -a 0x807000
 jailhouse cell start zephyr
 ```
+
+On the Genio 700, the cell file is `genio-700-evk-zephyr.cell`.
 
 With no `case=`, or one the image does not have, it prints its cases and
 idles. `run=<token>`, up to 16 characters, is needed by `psci-reset`: should
